@@ -1,0 +1,97 @@
+{% macro rows(items, columns, remaining, level, parent, stale, markers, selection) %}
+    {% for item in items %}
+        {% if remaining > 0 %}
+            {% set node = (parent ?: 'g') ~ '-' ~ loop.index %}
+            <tr class="glpivisuals-group glpivisuals-level-{{ level }}" data-parent="{{ parent }}" {{ parent ? 'hidden' : '' }}>
+                <th colspan="{{ max(1, columns|length + (stale ? 1 : 0) + (selection ? 1 : 0)) }}" scope="row"
+                    style="--glpivisuals-indent: {{ level * 1.4 }}rem">
+                    <button type="button" class="glpivisuals-group-toggle" data-group="{{ node }}" aria-expanded="false">
+                        <i class="ti ti-chevron-right" aria-hidden="true"></i>
+                        <span class="glpivisuals-group-label">{{ item.label }}</span>
+                        <span class="glpivisuals-count">{{ item.count }}</span>
+                    </button>
+                </th>
+            </tr>
+            {{ _self.rows(item.items, columns, remaining - 1, level + 1, node, stale, markers, selection) }}
+        {% else %}
+            <tr data-parent="{{ parent }}" {{ parent ? 'hidden' : '' }} style="--glpivisuals-indent: {{ level * 1.4 }}rem">
+                {% if selection %}
+                    <td>
+                        {% if (selection.itemtype != 'User' or can_view_all_entities() or has_access_to_user_entities(item.id))
+                            and (not selection.recursive or has_access_to_entity(item.entities_id))
+                            and call(selection.itemtype ~ '::isMassiveActionAllowed', [item.id]) %}
+                            <input class="form-check-input massive_action_checkbox" type="checkbox"
+                                   data-glpicore-ma-tags="common" name="item[{{ selection.itemtype }}][{{ item.id }}]"
+                                   value="1" aria-label="{{ __('Select item') }}"
+                                   {{ session('glpimassiveactionselected')[selection.itemtype][item.id]|default(false) ? 'checked' : '' }}>
+                        {% endif %}
+                    </td>
+                {% endif %}
+                {% for column in columns %}
+                    {% set key = column.itemtype ~ '_' ~ column.id %}
+                    {% set value = item[key].displayname|default('') %}
+                    {% set attributes = '' %}
+                    {% if column.edit_field is defined and column.edit_field is not null %}
+                        {% set attributes = 'data-edit-cell="' ~ (item.id|e('html_attr')) ~ '" data-field="'
+                            ~ (column.edit_field|e('html_attr')) ~ '" data-field-label="' ~ (column.label|e('html_attr')) ~ '"' %}
+                    {% endif %}
+                    {{ showItem(0, value, 0, 0, attributes) }}
+                {% endfor %}
+                {% if stale %}
+                    <td>
+                        {% set marker = markers[item.id]|default({days: null, level: 'normal'}) %}
+                        {% set notice = {'waiting': 'En espera por encima del umbral', 'overdue': 'Por encima del umbral'} %}
+                        {% set days_text = marker.days is null ? 'Fecha no disponible' : marker.days ~ (marker.days == 1 ? ' día desde la última actualización' : ' días desde la última actualización') %}
+                        {% set description = (notice[marker.level] is defined ? notice[marker.level] ~ '. ' : '') ~ days_text %}
+                        <span class="glpivisuals-stale glpivisuals-stale-{{ marker.level }}" title="{{ description }}">
+                            <i class="ti {{ {'waiting': 'ti-clock-pause', 'overdue': 'ti-clock-exclamation'}[marker.level]|default('ti-clock') }}" aria-hidden="true"></i>
+                            <span aria-hidden="true">{{ marker.days is null ? '–' : marker.days ~ ' d' }}</span>
+                            <span class="visually-hidden">{{ description }}</span>
+                        </span>
+                    </td>
+                {% endif %}
+            </tr>
+        {% endif %}
+    {% endfor %}
+{% endmacro %}
+
+<div class="table-responsive-lg glpivisuals-results">
+    {% if items is empty %}
+        <p class="m-3">{{ __('No results found') }}</p>
+    {% else %}
+        <table class="table card-table table-hover" style="--glpivisuals-indent: {{ depth * 1.4 }}rem">
+            <thead><tr>
+                {% if selection %}
+                    <th scope="col" style="width: 30px">
+                        <input class="form-check-input" type="checkbox" data-glpivisuals-select-all
+                               aria-label="Seleccionar las filas visibles">
+                    </th>
+                {% endif %}
+                {% for column in columns %}
+                    {% set sort_order = column.sort_order|default('nosort') %}
+                    {% set sort_icon = sort_order == 'ASC' ? 'ti ti-caret-down-filled' : (sort_order == 'DESC' ? 'ti ti-caret-up-filled' : '') %}
+                    <th scope="col"
+                        data-column-width-key="{{ column.itemtype == itemtype ? column.id : column.itemtype ~ ':' ~ column.id }}"
+                        {% if column.can_sort|default(false) %}
+                            data-glpivisuals-sort-id="{{ column.id }}"
+                            data-glpivisuals-sort-order="{{ sort_order }}"
+                            {% if column.sort_num|default(null) is not null %}data-glpivisuals-sort-num="{{ column.sort_num - 1 }}"{% endif %}
+                            {% if sort_order == 'ASC' %}aria-sort="ascending"{% elseif sort_order == 'DESC' %}aria-sort="descending"{% endif %}
+                            title="Ordenar por {{ column.label|e('html_attr') }}"
+                        {% else %}
+                            data-glpivisuals-nosort="true"
+                        {% endif %}>
+                        {{ column.label }}
+                        {% if column.can_sort|default(false) %}
+                            <span class="sort-indicator"><i class="{{ sort_icon }}" aria-hidden="true"></i><span class="sort-num">{{ sort_count|default(0) > 1 and column.sort_num|default(null) ? column.sort_num : '' }}</span></span>
+                        {% endif %}
+                    </th>
+                {% endfor %}
+                {% if stale %}<th scope="col" data-column-width-key="follow-up">Seguimiento</th>{% endif %}
+            </tr></thead>
+            <tbody>
+                {{ _self.rows(items, columns, depth, 0, '', stale, markers, selection) }}
+            </tbody>
+        </table>
+    {% endif %}
+</div>
