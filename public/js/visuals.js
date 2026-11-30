@@ -382,12 +382,14 @@
         const container = document.getElementById('service-levels');
         if (!container || container.dataset.glpivisualsLaStyled === '1') return;
         const accordionBody = container.querySelector(':scope > .accordion-body') ?? container;
+        const olaPlaceholder = accordionBody.querySelector('#ola_dropdown_placeholder');
+        const olaGrid = olaPlaceholder?.closest('.d-grid');
+        const slaGrid = [...accordionBody.querySelectorAll(':scope > .d-grid')].find((grid) => grid !== olaGrid);
+        if (!olaGrid && !slaGrid) return;
         container.classList.add('glpivisuals-service-levels');
         container.dataset.glpivisualsLaStyled = '1';
 
         // Handle OLA section: hide completely if GLPI has no OLAs configured and ticket has none attached.
-        const olaPlaceholder = accordionBody.querySelector('#ola_dropdown_placeholder');
-        const olaGrid = olaPlaceholder?.closest('.d-grid');
         const olaWrapper = olaGrid?.parentElement;
         if (olaGrid && olaWrapper) {
             const olaRows = [...olaGrid.querySelectorAll(':scope > [id^="ola_row_"]')];
@@ -410,7 +412,6 @@
         }
 
         // Redesign SLA grid into clean stacked cards.
-        const slaGrid = [...accordionBody.querySelectorAll(':scope > .d-grid')].find((grid) => grid !== olaGrid);
         if (!slaGrid) return;
         slaGrid.classList.add('glpivisuals-la-section');
         const children = [...slaGrid.children];
@@ -739,17 +740,31 @@
         };
         const canEdit = settings.can_edit;
         const groupableColumns = new Set(settings.groupable_columns);
-        if (modules.has('labels')) renameFields(settings.labels.field);
-        if (kind === 'tickets' && ticketStatusIdLabels.size) renameTicketStatusFormOptions(ticketStatusIdLabels);
-        if (kind === 'tickets' && route[2] && modules.has('ticket_service_levels')) {
-            redesignServiceLevels(settings.has_olas !== false);
-            const panel = document.querySelector('#itil-data, form[name="asset_form"]');
-            if (panel) {
-                new MutationObserver(() => redesignServiceLevels(settings.has_olas !== false))
-                    .observe(panel, {childList: true, subtree: true});
+        const applyFormVisuals = () => {
+            if (modules.has('labels')) renameFields(settings.labels.field);
+            if (kind === 'tickets' && ticketStatusIdLabels.size) renameTicketStatusFormOptions(ticketStatusIdLabels);
+            if (kind === 'tickets' && route[2] && modules.has('ticket_service_levels')) {
+                redesignServiceLevels(settings.has_olas !== false);
             }
+        };
+        applyFormVisuals();
+        if (route[2]) {
+            let scheduled = false;
+            const scheduleFormVisuals = () => {
+                if (scheduled) return;
+                scheduled = true;
+                requestAnimationFrame(() => {
+                    scheduled = false;
+                    applyFormVisuals();
+                });
+            };
+            const observeRoot = document.querySelector('#tabspanel, main, .page-body') ?? document.body;
+            if (observeRoot) {
+                new MutationObserver(scheduleFormVisuals).observe(observeRoot, {childList: true, subtree: true});
+            }
+            $(document).on('glpi.tab.loaded', scheduleFormVisuals);
+            return;
         }
-        if (route[2]) return;
 
         let levels = modules.has('grouping') && Array.isArray(preferences.levels) ? preferences.levels.slice(0, 3) : [];
         let preset = 0;
