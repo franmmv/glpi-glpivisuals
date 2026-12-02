@@ -49,6 +49,50 @@
         return node;
     }
 
+    function showToast(message, tone = 'info') {
+        if (!message) return;
+        let stack = document.querySelector('.glpivisuals-toast-stack');
+        if (!stack) {
+            stack = element('div', '', 'glpivisuals-toast-stack');
+            document.body.append(stack);
+        }
+        const icons = {
+            success: 'M5 13l4 4L19 7',
+            error: 'M12 8v4m0 4h.01M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z',
+            info: 'M12 11v5m0-8h.01M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z',
+        };
+        const kindTone = Object.hasOwn(icons, tone) ? tone : 'info';
+        const toast = element('div', '', 'glpivisuals-toast glpivisuals-toast-' + kindTone);
+        toast.setAttribute('role', kindTone === 'error' ? 'alert' : 'status');
+        toast.setAttribute('aria-live', kindTone === 'error' ? 'assertive' : 'polite');
+        const icon = element('span', '', 'glpivisuals-toast-icon');
+        icon.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path/></svg>';
+        icon.querySelector('path').setAttribute('d', icons[kindTone]);
+        const text = element('span', message, 'glpivisuals-toast-text');
+        const close = iconButton('Cerrar notificación', 'M6 6l12 12M18 6 6 18', 'glpivisuals-toast-close');
+        let timer;
+        let closed = false;
+        const dismiss = () => {
+            if (closed) return;
+            closed = true;
+            clearTimeout(timer);
+            toast.classList.remove('is-visible');
+            setTimeout(() => toast.remove(), 200);
+        };
+        const delay = kindTone === 'error' ? 5500 : 3500;
+        const schedule = () => {
+            clearTimeout(timer);
+            timer = setTimeout(dismiss, delay);
+        };
+        close.addEventListener('click', dismiss);
+        toast.addEventListener('mouseenter', () => clearTimeout(timer));
+        toast.addEventListener('mouseleave', schedule);
+        toast.append(icon, text, close);
+        stack.append(toast);
+        requestAnimationFrame(() => toast.classList.add('is-visible'));
+        schedule();
+    }
+
     const compareText = (a, b) => a.localeCompare(b, document.documentElement.lang || undefined, {
         sensitivity: 'base', numeric: true,
     });
@@ -639,9 +683,9 @@
                         body: JSON.stringify({field, value: value.value}),
                     });
                     await reload();
-                    report('Cambio guardado.');
+                    report('Cambio guardado.', 'success');
                 } catch (error) {
-                    report(error.message);
+                    report(error.message, 'error');
                 } finally {
                     save.disabled = false;
                     cancel.disabled = false;
@@ -658,7 +702,7 @@
             control.replaceWith(editor);
             editor.firstElementChild.focus();
         } catch (error) {
-            report(error.message);
+            report(error.message, 'error');
         } finally {
             control.disabled = false;
         }
@@ -866,8 +910,6 @@
             if (isVisualsEnabled()) enableColumnResize(native);
 
             const toolbar = element('div', '', 'glpivisuals-toolbar card-body py-2 d-flex align-items-center');
-            const status = element('p', '', 'mx-3 mb-0');
-            status.setAttribute('role', 'status');
             const expand = button('');
             if (settings.group_toggle_icon !== false) {
                 expand.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 7 6 6 6-6m-12 6 6 6 6-6"/></svg>';
@@ -888,9 +930,9 @@
             let menuAnchor = card.querySelector('[data-testid="search-sorts-panel"]');
             const controls = card.querySelector('.search-header:not(.massiveactions-control), .search-controls');
             if (controls) {
-                controls.after(toolbar, status);
+                controls.after(toolbar);
             }
-            if (!toolbar.isConnected) card.prepend(toolbar, status);
+            if (!toolbar.isConnected) card.prepend(toolbar);
             const syncCardChrome = (active) => {
                 if (controls) {
                     card.classList.toggle('glpivisuals-separated-search', active);
@@ -899,7 +941,7 @@
                 }
             };
             syncCardChrome(isVisualsEnabled());
-            const report = (message) => { status.textContent = message; };
+            const report = (message, tone = 'info') => { showToast(message, tone); };
             const mountMenu = (menu) => {
                 if (menuAnchor) menuAnchor.after(menu);
                 else (card.querySelector('.primary-controls') ?? toolbar).append(menu);
@@ -1089,7 +1131,7 @@
                     clearGroupingBar.classList.toggle('d-none', !levels.length || !isVisualsEnabled());
                     applyComfort(card, modules.has('comfort') && !!preferences.comfort);
                 } catch (error) {
-                    if (!request.signal.aborted) report(error.message);
+                    if (!request.signal.aborted) report(error.message, 'error');
                 } finally {
                     if (activeRequest === request) card.removeAttribute('aria-busy');
                 }
@@ -1381,9 +1423,9 @@
                         populatePresets();
                         form.reset();
                         form.hidden = true;
-                        report(target ? 'Vista actualizada.' : 'Vista guardada.');
+                        report(target ? 'Vista actualizada.' : 'Vista guardada.', 'success');
                     } catch (error) {
-                        report(error.message);
+                        report(error.message, 'error');
                     } finally {
                         submit.disabled = false;
                     }
@@ -1397,9 +1439,9 @@
                         levels = modules.has('grouping') && Array.isArray(preferences.levels) ? preferences.levels : [];
                         populatePresets();
                         await refresh();
-                        report('Vista eliminada.');
+                        report('Vista eliminada.', 'success');
                     } catch (error) {
-                        report(error.message);
+                        report(error.message, 'error');
                     }
                 });
                 const actions = element('div', '', 'd-flex flex-wrap gap-2 mt-2');
