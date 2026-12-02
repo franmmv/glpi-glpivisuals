@@ -22,6 +22,10 @@ use Location;
 use Manufacturer;
 use Network;
 use ObjectLock;
+use Phone;
+use PhoneModel;
+use PhonePowerSupply;
+use PhoneType;
 use Profile_User;
 use RequestType;
 use Session;
@@ -53,6 +57,13 @@ final class QuickEditController implements PublicService
             31 => 'states_id', 32 => 'networks_id', 40 => 'computermodels_id',
             42 => 'autoupdatesystems_id', 47 => 'uuid', 70 => 'users_id',
         ],
+        'phones' => [
+            1 => 'name', 3 => 'locations_id', 4 => 'phonetypes_id', 5 => 'serial', 6 => 'otherserial',
+            7 => 'contact', 8 => 'contact_num', 9 => 'number_line', 11 => 'brand', 16 => 'comment',
+            23 => 'manufacturers_id', 24 => 'users_id_tech', 31 => 'states_id', 40 => 'phonemodels_id',
+            42 => 'phonepowersupplies_id', 43 => 'have_headset', 44 => 'have_hp', 47 => 'uuid',
+            70 => 'users_id', 72 => 'autoupdatesystems_id',
+        ],
         'users' => [
             1 => 'name', 3 => 'locations_id', 6 => 'phone', 8 => 'is_active',
             9 => 'firstname', 10 => 'phone2', 11 => 'mobile', 16 => 'comment',
@@ -69,6 +80,9 @@ final class QuickEditController implements PublicService
     private const METADATA_DROPDOWNS = [
         'computermodels_id' => ComputerModel::class,
         'computertypes_id' => ComputerType::class,
+        'phonemodels_id' => PhoneModel::class,
+        'phonetypes_id' => PhoneType::class,
+        'phonepowersupplies_id' => PhonePowerSupply::class,
         'manufacturers_id' => Manufacturer::class,
         'networks_id' => Network::class,
         'autoupdatesystems_id' => AutoUpdateSystem::class,
@@ -302,7 +316,7 @@ final class QuickEditController implements PublicService
                 'options' => $this->dropdown($table, 'completename', getEntitiesRestrictCriteria($table, '', $entity, true), true),
             ];
         }
-        if ($item instanceof Computer && $field === 'states_id') {
+        if (($item instanceof Computer || $item instanceof Phone) && $field === 'states_id') {
             global $DB;
             $state = State::getTable();
             $criteria = $item->getStateVisibilityCriteria();
@@ -332,9 +346,9 @@ final class QuickEditController implements PublicService
             'comment' => ['type' => 'textarea', 'value' => (string) $value, 'max_length' => 65535, 'allow_empty' => true],
             'date_creation', 'date_expiration' => ['type' => 'date', 'value' => substr((string) $value, 0, 10), 'allow_empty' => true],
             'begin_date', 'end_date' => ['type' => 'datetime-local', 'value' => str_replace(' ', 'T', (string) $value), 'allow_empty' => true],
-            'is_active' => ['value' => (int) $value, 'options' => [0 => __('No'), 1 => __('Yes')]],
-            'name', 'serial', 'otherserial', 'contact', 'contact_num', 'uuid', 'realname', 'firstname', 'middlename',
-            'phone', 'phone2', 'mobile', 'registration_number', 'login', 'others' =>
+            'is_active', 'have_headset', 'have_hp' => ['value' => (int) $value, 'options' => [0 => __('No'), 1 => __('Yes')]],
+            'name', 'serial', 'otherserial', 'contact', 'contact_num', 'uuid', 'brand', 'number_line',
+            'realname', 'firstname', 'middlename', 'phone', 'phone2', 'mobile', 'registration_number', 'login', 'others' =>
                 ['type' => 'text', 'value' => (string) $value, 'max_length' => 255, 'allow_empty' => $field !== 'name'],
             default => null,
         };

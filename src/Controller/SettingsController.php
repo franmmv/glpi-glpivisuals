@@ -45,6 +45,8 @@ final class SettingsController implements PublicService
                 }
                 $computer_icons = array_intersect_key($request->request->all('computer_type_icons'), Visuals::computerTypes());
                 $computer_icons = array_filter($computer_icons, static fn($icon) => is_string($icon) && isset(Visuals::COMPUTER_ICONS[$icon]));
+                $phone_icons = array_intersect_key($request->request->all('phone_type_icons'), Visuals::phoneTypes());
+                $phone_icons = array_filter($phone_icons, static fn($icon) => is_string($icon) && isset(Visuals::PHONE_ICONS[$icon]));
                 $status_labels = [];
                 foreach (array_intersect_key($request->request->all('ticket_status_labels'), Visuals::ticketStatuses()) as $id => $label) {
                     if (is_string($label)) {
@@ -61,6 +63,7 @@ final class SettingsController implements PublicService
                     'pending_days' => min(365, max(1, $request->request->getInt('pending_days', 3))),
                     'rules' => $rules,
                     'computer_type_icons' => $computer_icons,
+                    'phone_type_icons' => $phone_icons,
                     'ticket_status_labels' => $status_labels,
                     'group_toggle_icon' => $request->request->getBoolean('group_toggle_icon'),
                     'dark_table_header' => $request->request->getBoolean('dark_table_header'),
@@ -78,6 +81,7 @@ final class SettingsController implements PublicService
             'editable' => Session::haveRight('config', UPDATE),
             'alias_catalog' => $this->aliasCatalog(),
             'computer_types' => Visuals::computerTypes(), 'computer_icons' => Visuals::COMPUTER_ICONS,
+            'phone_types' => Visuals::phoneTypes(), 'phone_icons' => Visuals::PHONE_ICONS,
             'ticket_statuses' => Visuals::ticketStatuses(),
         ]);
         Html::footer();

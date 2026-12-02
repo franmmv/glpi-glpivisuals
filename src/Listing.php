@@ -10,6 +10,7 @@ use Group_Ticket;
 use Group_User;
 use ITILCategory;
 use Location;
+use Phone;
 use Search;
 use State;
 use Ticket;
@@ -22,6 +23,7 @@ final class Listing
     public const DIMENSIONS = [
         'tickets' => ['requester_group' => 'Grupo del solicitante', 'requester' => 'Solicitante', 'category' => 'Categoría raíz', 'subcategory' => 'Subcategoría'],
         'computers' => ['location' => 'Ubicación', 'state' => 'Estado del ordenador'],
+        'phones' => ['location' => 'Ubicación', 'state' => 'Estado del teléfono'],
         'users' => ['group' => 'Grupo', 'supervisor' => 'Supervisor', 'category' => 'Categoría del usuario'],
         'accounts' => ['type' => 'Tipo de cuenta', 'state' => 'Estado de la cuenta'],
     ];
@@ -108,6 +110,10 @@ final class Listing
             'computers' => [
                 'location' => [Computer::getTable(), 'id', 'locations_id', Location::getTable()],
                 'state' => [Computer::getTable(), 'id', 'states_id', State::getTable()],
+            ],
+            'phones' => [
+                'location' => [Phone::getTable(), 'id', 'locations_id', Location::getTable()],
+                'state' => [Phone::getTable(), 'id', 'states_id', State::getTable()],
             ],
             'users' => [
                 'group' => [Group_User::getTable(), 'users_id', 'groups_id', Group::getTable()],

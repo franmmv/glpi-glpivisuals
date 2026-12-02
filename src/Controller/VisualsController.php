@@ -33,11 +33,21 @@ final class VisualsController implements PublicService
                 ];
             }
         }
+        $phone_icons = [];
+        if ($kind === 'phones' && in_array('phone_type_icons', $settings['modules'], true)) {
+            foreach (Visuals::phoneTypes() as $id => $label) {
+                $phone_icons[] = [
+                    'label' => $label,
+                    'path' => Visuals::PHONE_ICONS[$settings['phone_type_icons'][$id] ?? '']['path'] ?? null,
+                ];
+            }
+        }
         return $this->json([
             'modules' => $settings['modules'],
             'group_toggle_icon' => $settings['group_toggle_icon'],
             'dark_table_header' => $settings['dark_table_header'],
             'computer_type_icons' => $computer_icons,
+            'phone_type_icons' => $phone_icons,
             'ticket_type_labels' => $kind === 'tickets' && in_array('ticket_type_icons', $settings['modules'], true) ? [
                 'request' => Ticket::getTicketTypeName(Ticket::DEMAND_TYPE),
                 'incident' => Ticket::getTicketTypeName(Ticket::INCIDENT_TYPE),

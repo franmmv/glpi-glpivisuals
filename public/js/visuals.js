@@ -2,9 +2,9 @@
     'use strict';
 
     const routes = {
-        'ticket': 'tickets', 'computer': 'computers', 'user': 'users', 'account': 'accounts',
+        'ticket': 'tickets', 'computer': 'computers', 'phone': 'phones', 'user': 'users', 'account': 'accounts',
     };
-    const route = location.pathname.match(/\/front\/(ticket|computer|user|account)(\.form)?\.php$/);
+    const route = location.pathname.match(/\/front\/(ticket|computer|phone|user|account)(\.form)?\.php$/);
     if (!route || (route[1] === 'account' && !/\/(plugins|marketplace)\/accounts\//.test(location.pathname))) {
         return;
     }
@@ -647,6 +647,12 @@
                     cancel.disabled = false;
                 }
             });
+            value.addEventListener('keydown', (event) => {
+                if (event.key !== 'Enter' || event.isComposing) return;
+                if (setting.type === 'textarea' && event.shiftKey) return;
+                event.preventDefault();
+                save.click();
+            });
             if (cellValue) cellValue.hidden = true;
             editor.append(value, save, cancel);
             control.replaceWith(editor);
@@ -668,8 +674,10 @@
         const modules = new Set(settings.modules);
         const canFollowUp = kind === 'tickets' && modules.has('stale');
         const typeColumn = kind === 'tickets' && modules.has('ticket_type_icons') ? 14
-            : kind === 'computers' && modules.has('computer_type_icons') ? 4 : null;
-        const typeIconsPreference = kind === 'tickets' ? 'ticketTypeIcons' : 'computerTypeIcons';
+            : kind === 'computers' && modules.has('computer_type_icons') ? 4
+            : kind === 'phones' && modules.has('phone_type_icons') ? 4 : null;
+        const typeIconsPreference = kind === 'tickets' ? 'ticketTypeIcons'
+            : kind === 'computers' ? 'computerTypeIcons' : 'phoneTypeIcons';
         const typeIcons = new Map();
         if (typeColumn === 14) {
             const requestLabel = settings.ticket_type_labels.request?.replace(/\s+/g, ' ').trim();
@@ -687,7 +695,8 @@
                 });
             }
         } else if (typeColumn === 4) {
-            for (const {label, path} of settings.computer_type_icons) {
+            const configuredIcons = kind === 'computers' ? settings.computer_type_icons : settings.phone_type_icons;
+            for (const {label, path} of configuredIcons ?? []) {
                 const name = label.replace(/\s+/g, ' ').trim();
                 // The GLPI table renders a label, so only use assignments that agree for duplicate labels.
                 if (typeIcons.has(name) && typeIcons.get(name)?.path !== path) typeIcons.set(name, null);

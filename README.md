@@ -1,6 +1,6 @@
 # GLPI Visuals
 
-Complemento de visualización para **Solicitudes**, **Ordenadores**, **Usuarios** y **Cuentas**. Reúne las funciones de los cuatro plugins de agrupación en un solo complemento.
+Complemento de visualización para **Solicitudes**, **Ordenadores**, **Teléfonos**, **Usuarios** y **Cuentas**. Reúne las funciones de los cuatro plugins de agrupación en un solo complemento.
 
 ## Instalación
 
@@ -31,6 +31,10 @@ Activa **Iconos de estado de aprobación en solicitudes** en los ajustes de GLPI
 
 Activa **Iconos de tipo en ordenadores** en los ajustes de GLPI Visuals. En **Iconos por tipo de ordenador**, asigna a cada tipo de GLPI un icono del catálogo o deja **Mostrar texto**. Guarda los ajustes. En el listado de **Ordenadores**, abre **Configuración** y marca **Mostrar el tipo con iconos**. La preferencia se guarda en el navegador y se aplica a la columna **Tipo** en vistas planas y agrupadas.
 
+## Iconos por tipo de teléfono
+
+Activa **Iconos de tipo en teléfonos** en los ajustes de GLPI Visuals. En **Iconos por tipo de teléfono**, asigna a cada tipo de GLPI un icono del catálogo o deja **Mostrar texto**. Guarda los ajustes. En el listado de **Teléfonos**, abre **Configuración** y marca **Mostrar el tipo con iconos**. La preferencia se guarda en el navegador y se aplica a la columna **Tipo** en vistas planas y agrupadas.
+
 ## Vistas guardadas
 
 Abre **Vistas guardadas** a la derecha de **Configuración** para aplicar o gestionar una vista. Para guardar una combinación, ajusta las columnas, los filtros y el orden en GLPI, elige los niveles y pulsa **Guardar vista** dentro del menú. Puedes guardar una vista privada o compartirla con tu perfil activo o un grupo al que pertenezcas, dentro de la entidad activa. La consulta se ejecuta con los permisos de quien abre la vista. Solo quien la creó puede eliminarla.
@@ -46,6 +50,7 @@ Habilita **Edición en línea** y pulsa el lápiz de la celda que quieres editar
 En los demás listados, el lápiz aparece en las columnas configuradas que admiten edición:
 
 - **Ordenadores**. Nombre, fabricante, modelo, tipo, número de serie e inventario, usuario y técnico, estado, ubicación y comentarios, entre otros.
+- **Teléfonos**. Nombre, fabricante, marca, modelo, tipo, número de serie, inventario y líneas, alimentación, auriculares/altavoz, usuario y técnico, estado, ubicación y comentarios, entre otros.
 - **Usuarios**. Nombre y apellidos de usuarios internos, teléfonos, categoría, ubicación, supervisor, estado activo, fechas de validez y comentarios.
 - **Cuentas**. Nombre, login, tipo, estado, ubicación, fechas, otros datos y comentarios. Requiere el plugin Accounts activo.
 
