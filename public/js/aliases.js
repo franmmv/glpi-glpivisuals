@@ -11,6 +11,8 @@
         const rows = editor.querySelector('[data-rules]');
         const template = editor.querySelector('template');
         const add = editor.querySelector('[data-add]');
+        const counter = editor.querySelector('[data-rules-count]');
+        const emptyState = editor.querySelector('[data-rules-empty]');
         const editable = !editor.closest('fieldset').disabled;
         const limit = 300;
 
@@ -30,10 +32,17 @@
         }
 
         function syncRows() {
+            const count = rows.children.length;
             [...rows.children].forEach((row, index) => {
                 row.querySelector('legend').textContent = 'Regla ' + (index + 1);
             });
-            add.disabled = rows.children.length >= limit;
+            add.disabled = count >= limit;
+            if (counter) {
+                counter.textContent = count + (count === 1 ? ' regla' : ' reglas');
+            }
+            if (emptyState) {
+                emptyState.hidden = count > 0;
+            }
         }
 
         function addRow(rule = {}) {

@@ -1,165 +1,385 @@
-<div class="card m-2">
-    <div class="card-header"><h1 class="card-title">GLPI Visuals</h1></div>
-    <div class="card-body">
-        <form method="post">
-            <fieldset {{ editable ? '' : 'disabled' }}>
-                <legend>Listados</legend>
-                {% for key, name in kinds %}
-                    <label class="form-check">
-                        <input class="form-check-input" type="checkbox" name="lists[]" value="{{ key }}" {{ key in settings.lists ? 'checked' : '' }}>
-                        <span class="form-check-label">{{ name }}</span>
-                    </label>
-                {% endfor %}
-                <legend class="mt-3">Funciones</legend>
-                {% for key, name in modules %}
-                    <label class="form-check">
-                        <input class="form-check-input" type="checkbox" name="modules[]" value="{{ key }}" {{ key in settings.modules ? 'checked' : '' }}>
-                        <span class="form-check-label">{{ name }}</span>
-                    </label>
-                {% endfor %}
-                <legend class="mt-3">Apariencia de los listados</legend>
-                <label class="form-check">
-                    <input class="form-check-input" type="checkbox" name="group_toggle_icon" value="1" {{ settings.group_toggle_icon ? 'checked' : '' }}>
-                    <span class="form-check-label">Mostrar el botón de desplegar y contraer con icono</span>
-                </label>
-                <label class="form-check">
-                    <input class="form-check-input" type="checkbox" name="dark_table_header" value="1" {{ settings.dark_table_header ? 'checked' : '' }}>
-                    <span class="form-check-label">Cabecera con los colores del menú lateral</span>
-                </label>
-                <section class="mt-3" aria-labelledby="glpivisuals-computer-icons-title">
-                    <h2 id="glpivisuals-computer-icons-title">Iconos por tipo de ordenador</h2>
-                    {% if computer_types is empty %}
-                        <p class="text-secondary">No hay tipos de ordenador definidos en GLPI.</p>
-                    {% else %}
-                        <div class="d-flex flex-wrap gap-3 mb-3">
-                            {% for icon in computer_icons %}
-                                <span class="d-inline-flex align-items-center gap-1">
-                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                        <path d="{{ icon.path }}"/>
-                                    </svg>
-                                    {{ icon.label }}
-                                </span>
-                            {% endfor %}
-                        </div>
-                        <div class="row g-2">
-                            {% for id, label in computer_types %}
-                                <label class="col-12 col-md-4 col-xl-3">{{ label }}
-                                    <select class="form-select form-select-sm" name="computer_type_icons[{{ id }}]">
-                                        <option value="">Mostrar texto</option>
-                                        {% for key, icon in computer_icons %}
-                                            <option value="{{ key }}" {{ settings.computer_type_icons[id]|default('') == key ? 'selected' : '' }}>{{ icon.label }}</option>
-                                        {% endfor %}
-                                    </select>
-                                </label>
-                            {% endfor %}
-                        </div>
-                    {% endif %}
-                </section>
-                <section class="mt-3" aria-labelledby="glpivisuals-phone-icons-title">
-                    <h2 id="glpivisuals-phone-icons-title">Iconos por tipo de teléfono</h2>
-                    {% if phone_types is empty %}
-                        <p class="text-secondary">No hay tipos de teléfono definidos en GLPI.</p>
-                    {% else %}
-                        <div class="d-flex flex-wrap gap-3 mb-3">
-                            {% for icon in phone_icons %}
-                                <span class="d-inline-flex align-items-center gap-1">
-                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                        <path d="{{ icon.path }}"/>
-                                    </svg>
-                                    {{ icon.label }}
-                                </span>
-                            {% endfor %}
-                        </div>
-                        <div class="row g-2">
-                            {% for id, label in phone_types %}
-                                <label class="col-12 col-md-4 col-xl-3">{{ label }}
-                                    <select class="form-select form-select-sm" name="phone_type_icons[{{ id }}]">
-                                        <option value="">Mostrar texto</option>
-                                        {% for key, icon in phone_icons %}
-                                            <option value="{{ key }}" {{ settings.phone_type_icons[id]|default('') == key ? 'selected' : '' }}>{{ icon.label }}</option>
-                                        {% endfor %}
-                                    </select>
-                                </label>
-                            {% endfor %}
-                        </div>
-                    {% endif %}
-                </section>
-                <section class="mt-3" aria-labelledby="glpivisuals-ticket-statuses-title">
-                    <h2 id="glpivisuals-ticket-statuses-title">Textos de los estados de solicitudes</h2>
-                    <p class="text-secondary mb-2">Personaliza el texto mostrado para cada estado de una solicitud. Déjalo vacío para mantener el texto original de GLPI.</p>
-                    <div class="row g-2">
-                        {% for id, label in ticket_statuses %}
-                            <label class="col-12 col-md-4 col-xl-3">{{ label }}
-                                <input class="form-control form-control-sm" type="text" maxlength="80"
-                                       name="ticket_status_labels[{{ id }}]"
-                                       value="{{ settings.ticket_status_labels[id]|default('') }}"
-                                       placeholder="{{ label }}">
-                            </label>
-                        {% endfor %}
-                    </div>
-                </section>
-                <section class="mt-3" aria-labelledby="glpivisuals-follow-up-title">
-                    <h2 id="glpivisuals-follow-up-title">Umbrales de seguimiento</h2>
-                    <p class="text-secondary mb-2" id="glpivisuals-follow-up-help">Días desde la última actualización para mostrar el aviso.</p>
-                    <div class="d-flex flex-wrap gap-3">
-                        <label class="d-block">Otras solicitudes abiertas (aviso rojo)
-                            <input class="form-control w-auto" type="number" name="stale_days" min="1" max="365"
-                                   value="{{ settings.stale_days }}" aria-describedby="glpivisuals-follow-up-help" required>
-                        </label>
-                        <label class="d-block">Solicitudes en estado «En espera» (aviso ámbar)
-                            <input class="form-control w-auto" type="number" name="pending_days" min="1" max="365"
-                                   value="{{ settings.pending_days }}" aria-describedby="glpivisuals-follow-up-help" required>
-                        </label>
-                    </div>
-                </section>
-                <section class="mt-3" aria-labelledby="glpivisuals-alias-title" id="glpivisuals-alias-editor"
-                         data-catalog="{{ alias_catalog|json_encode|e('html_attr') }}"
-                         data-lists="{{ kinds|json_encode|e('html_attr') }}">
-                    <h2 id="glpivisuals-alias-title">Alias de cabeceras y campos</h2>
-                    <p class="text-secondary">Elige un listado y una etiqueta de su diccionario. Selecciona una entidad o un perfil si quieres limitar dónde se aplica.</p>
-                    <input type="hidden" name="rules" value="{{ settings.rules|json_encode|e('html_attr') }}">
-                    <template>
-                        <fieldset class="border rounded p-3 mb-2">
-                            <legend class="visually-hidden"></legend>
-                            <div class="row g-2">
-                                <label class="col-12 col-md-3">Listado
-                                    <select class="form-select form-select-sm" data-rule="list" required></select>
-                                </label>
-                                <label class="col-12 col-md-3">Tipo de etiqueta
-                                    <select class="form-select form-select-sm" data-rule="target">
-                                        <option value="header">Cabecera de tabla</option>
-                                        <option value="field">Campo de formulario</option>
-                                    </select>
-                                </label>
-                                <label class="col-12 col-md-6">Etiqueta actual
-                                    <select class="form-select form-select-sm" data-rule="key" required></select>
-                                </label>
-                                <label class="col-12" hidden>Nombre HTML del campo
-                                    <input class="form-control form-control-sm" data-rule="custom" maxlength="80" pattern="[a-zA-Z0-9_\[\]\-]{1,80}" disabled required>
-                                </label>
-                                <label class="col-12 col-md-4">Nuevo texto
-                                    <input class="form-control form-control-sm" data-rule="label" maxlength="160" required>
-                                </label>
-                                <label class="col-12 col-md-3">Entidad
-                                    <select class="form-select form-select-sm" data-rule="entity"></select>
-                                </label>
-                                <label class="col-12 col-md-3">Perfil
-                                    <select class="form-select form-select-sm" data-rule="profile"></select>
-                                </label>
-                                <div class="col-12 col-md-2 align-self-end">
-                                    <button type="button" class="btn btn-sm btn-ghost-danger" data-remove>Eliminar regla</button>
+<div id="glpivisuals-settings" class="container-fluid py-3">
+    <div class="card">
+        <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div>
+                <h1 class="card-title mb-0">
+                    <i class="ti ti-palette me-2" aria-hidden="true"></i>
+                    GLPI Visuals
+                </h1>
+                <div class="text-secondary small mt-1">
+                    Configura los listados mejorados, módulos visuales, iconos por tipo, textos de estados, umbrales de seguimiento y alias de cabeceras y campos.
+                </div>
+            </div>
+            {% if editable %}
+                <button class="btn btn-primary" type="submit" form="glpivisuals-settings-form">
+                    <i class="ti ti-device-floppy me-1" aria-hidden="true"></i>
+                    Guardar configuración
+                </button>
+            {% endif %}
+        </div>
+
+        <div class="card-body">
+            <form id="glpivisuals-settings-form" method="post">
+                <input type="hidden" name="_glpi_csrf_token" value="{{ csrf_token() }}">
+
+                <fieldset {{ editable ? '' : 'disabled' }}>
+                    <div class="row g-3 mb-3">
+                        <div class="col-12 col-lg-5">
+                            <div class="card h-100">
+                                <div class="card-header py-2 d-flex align-items-center justify-content-between gap-2">
+                                    <h2 class="card-title h5 mb-0">
+                                        <i class="ti ti-list-details me-1" aria-hidden="true"></i>
+                                        Listados activos
+                                    </h2>
+                                    <span class="badge bg-primary-lt">
+                                        {{ settings.lists|length }} / {{ kinds|length }} activos
+                                    </span>
+                                </div>
+                                <div class="card-body d-flex flex-column gap-2">
+                                    <div class="text-secondary small mb-1">
+                                        Elige en qué listados de GLPI se habilitan las vistas y controles de GLPI Visuals.
+                                    </div>
+                                    {% for key, name in kinds %}
+                                        <label class="form-check form-switch mb-0">
+                                            <input class="form-check-input"
+                                                   type="checkbox"
+                                                   name="lists[]"
+                                                   value="{{ key }}"
+                                                   {{ key in settings.lists ? 'checked' : '' }}>
+                                            <span class="form-check-label">{{ name }}</span>
+                                        </label>
+                                    {% endfor %}
                                 </div>
                             </div>
-                        </fieldset>
-                    </template>
-                    <div data-rules></div>
-                    <button type="button" class="btn btn-sm btn-outline-secondary" data-add hidden>Añadir regla</button>
-                    <noscript><p class="text-secondary">Activa JavaScript para editar las reglas de etiquetas.</p></noscript>
-                </section>
-                <button class="btn btn-primary mt-3" type="submit">Guardar</button>
-            </fieldset>
-        </form>
+                        </div>
+
+                        <div class="col-12 col-lg-7">
+                            <div class="card h-100">
+                                <div class="card-header py-2">
+                                    <h2 class="card-title h5 mb-0">
+                                        <i class="ti ti-adjustments-horizontal me-1" aria-hidden="true"></i>
+                                        Apariencia y umbrales de seguimiento
+                                    </h2>
+                                </div>
+                                <div class="card-body d-flex flex-column gap-3">
+                                    <div class="d-flex flex-column gap-2">
+                                        <label class="form-check form-switch mb-0">
+                                            <input class="form-check-input"
+                                                   type="checkbox"
+                                                   name="group_toggle_icon"
+                                                   value="1"
+                                                   {{ settings.group_toggle_icon ? 'checked' : '' }}>
+                                            <span class="form-check-label">
+                                                Mostrar el botón de desplegar y contraer grupos con icono
+                                            </span>
+                                        </label>
+                                        <label class="form-check form-switch mb-0">
+                                            <input class="form-check-input"
+                                                   type="checkbox"
+                                                   name="dark_table_header"
+                                                   value="1"
+                                                   {{ settings.dark_table_header ? 'checked' : '' }}>
+                                            <span class="form-check-label">
+                                                Cabecera de tabla con los colores del menú lateral
+                                            </span>
+                                        </label>
+                                    </div>
+
+                                    <hr class="my-1">
+
+                                    <section aria-labelledby="glpivisuals-follow-up-title">
+                                        <h3 class="h6 mb-1" id="glpivisuals-follow-up-title">
+                                            <i class="ti ti-clock-exclamation me-1" aria-hidden="true"></i>
+                                            Umbrales de seguimiento
+                                        </h3>
+                                        <p class="text-secondary small mb-2" id="glpivisuals-follow-up-help">
+                                            Días desde la última actualización de una solicitud para mostrar el aviso visual.
+                                        </p>
+                                        <div class="row g-3">
+                                            <div class="col-12 col-sm-6">
+                                                <label class="form-label small d-flex align-items-center gap-2 mb-1" for="glpivisuals-stale-days">
+                                                    <span class="badge bg-red-lt">Rojo</span>
+                                                    Otras solicitudes abiertas
+                                                </label>
+                                                <div class="input-group input-group-sm">
+                                                    <input id="glpivisuals-stale-days"
+                                                           class="form-control"
+                                                           type="number"
+                                                           name="stale_days"
+                                                           min="1"
+                                                           max="365"
+                                                           value="{{ settings.stale_days }}"
+                                                           aria-describedby="glpivisuals-follow-up-help"
+                                                           required>
+                                                    <span class="input-group-text">días</span>
+                                                </div>
+                                            </div>
+                                            <div class="col-12 col-sm-6">
+                                                <label class="form-label small d-flex align-items-center gap-2 mb-1" for="glpivisuals-pending-days">
+                                                    <span class="badge bg-yellow-lt">Ámbar</span>
+                                                    Solicitudes «En espera»
+                                                </label>
+                                                <div class="input-group input-group-sm">
+                                                    <input id="glpivisuals-pending-days"
+                                                           class="form-control"
+                                                           type="number"
+                                                           name="pending_days"
+                                                           min="1"
+                                                           max="365"
+                                                           value="{{ settings.pending_days }}"
+                                                           aria-describedby="glpivisuals-follow-up-help"
+                                                           required>
+                                                    <span class="input-group-text">días</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </section>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card mb-3">
+                        <div class="card-header py-2 d-flex align-items-center justify-content-between gap-2">
+                            <h2 class="card-title h5 mb-0">
+                                <i class="ti ti-puzzle me-1" aria-hidden="true"></i>
+                                Funciones
+                            </h2>
+                            <span class="badge bg-primary-lt">
+                                {{ settings.modules|length }} / {{ modules|length }} activas
+                            </span>
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-2">
+                                {% for key, name in modules %}
+                                    <div class="col-12 col-md-6">
+                                        <label class="form-check form-switch mb-0">
+                                            <input class="form-check-input"
+                                                   type="checkbox"
+                                                   name="modules[]"
+                                                   value="{{ key }}"
+                                                   {{ key in settings.modules ? 'checked' : '' }}>
+                                            <span class="form-check-label">{{ name }}</span>
+                                        </label>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-12 col-lg-6">
+                            <section class="card h-100" aria-labelledby="glpivisuals-computer-icons-title">
+                                <div class="card-header py-2 d-flex align-items-center justify-content-between gap-2">
+                                    <h2 class="card-title h5 mb-0" id="glpivisuals-computer-icons-title">
+                                        <i class="ti ti-device-desktop me-1" aria-hidden="true"></i>
+                                        Iconos por tipo de ordenador
+                                    </h2>
+                                    <span class="badge bg-secondary-lt">
+                                        {{ settings.computer_type_icons|length }} configurados
+                                    </span>
+                                </div>
+                                <div class="card-body">
+                                    {% if computer_types is empty %}
+                                        <p class="text-secondary small mb-0">No hay tipos de ordenador definidos en GLPI.</p>
+                                    {% else %}
+                                        <div class="d-flex flex-wrap gap-2 p-2 rounded bg-body-tertiary border mb-3">
+                                            {% for icon in computer_icons %}
+                                                <span class="badge bg-white text-body border d-inline-flex align-items-center gap-1 fw-normal py-1 px-2">
+                                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                        <path d="{{ icon.path }}"/>
+                                                    </svg>
+                                                    {{ icon.label }}
+                                                </span>
+                                            {% endfor %}
+                                        </div>
+                                        <div class="row g-2">
+                                            {% for id, label in computer_types %}
+                                                <div class="col-12 col-sm-6">
+                                                    <label class="form-label small mb-1 d-block">
+                                                        {{ label }}
+                                                        <select class="form-select form-select-sm mt-1" name="computer_type_icons[{{ id }}]">
+                                                            <option value="">Mostrar texto</option>
+                                                            {% for key, icon in computer_icons %}
+                                                                <option value="{{ key }}" {{ settings.computer_type_icons[id]|default('') == key ? 'selected' : '' }}>{{ icon.label }}</option>
+                                                            {% endfor %}
+                                                        </select>
+                                                    </label>
+                                                </div>
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </section>
+                        </div>
+
+                        <div class="col-12 col-lg-6">
+                            <section class="card h-100" aria-labelledby="glpivisuals-phone-icons-title">
+                                <div class="card-header py-2 d-flex align-items-center justify-content-between gap-2">
+                                    <h2 class="card-title h5 mb-0" id="glpivisuals-phone-icons-title">
+                                        <i class="ti ti-device-mobile me-1" aria-hidden="true"></i>
+                                        Iconos por tipo de teléfono
+                                    </h2>
+                                    <span class="badge bg-secondary-lt">
+                                        {{ settings.phone_type_icons|length }} configurados
+                                    </span>
+                                </div>
+                                <div class="card-body">
+                                    {% if phone_types is empty %}
+                                        <p class="text-secondary small mb-0">No hay tipos de teléfono definidos en GLPI.</p>
+                                    {% else %}
+                                        <div class="d-flex flex-wrap gap-2 p-2 rounded bg-body-tertiary border mb-3">
+                                            {% for icon in phone_icons %}
+                                                <span class="badge bg-white text-body border d-inline-flex align-items-center gap-1 fw-normal py-1 px-2">
+                                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                        <path d="{{ icon.path }}"/>
+                                                    </svg>
+                                                    {{ icon.label }}
+                                                </span>
+                                            {% endfor %}
+                                        </div>
+                                        <div class="row g-2">
+                                            {% for id, label in phone_types %}
+                                                <div class="col-12 col-sm-6">
+                                                    <label class="form-label small mb-1 d-block">
+                                                        {{ label }}
+                                                        <select class="form-select form-select-sm mt-1" name="phone_type_icons[{{ id }}]">
+                                                            <option value="">Mostrar texto</option>
+                                                            {% for key, icon in phone_icons %}
+                                                                <option value="{{ key }}" {{ settings.phone_type_icons[id]|default('') == key ? 'selected' : '' }}>{{ icon.label }}</option>
+                                                            {% endfor %}
+                                                        </select>
+                                                    </label>
+                                                </div>
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </section>
+                        </div>
+                    </div>
+
+                    <section class="card mb-3" aria-labelledby="glpivisuals-ticket-statuses-title">
+                        <div class="card-header py-2 d-flex align-items-center justify-content-between gap-2">
+                            <h2 class="card-title h5 mb-0" id="glpivisuals-ticket-statuses-title">
+                                <i class="ti ti-tags me-1" aria-hidden="true"></i>
+                                Textos de los estados de solicitudes
+                            </h2>
+                            <span class="badge bg-secondary-lt">
+                                {{ settings.ticket_status_labels|length }} personalizados
+                            </span>
+                        </div>
+                        <div class="card-body">
+                            <p class="text-secondary small mb-3">
+                                Personaliza el texto mostrado para cada estado de una solicitud. Déjalo vacío para mantener el texto original de GLPI.
+                            </p>
+                            <div class="row g-2">
+                                {% for id, label in ticket_statuses %}
+                                    <div class="col-12 col-sm-6 col-md-4 col-xl-3">
+                                        <label class="form-label small mb-1 d-block">
+                                            {{ label }}
+                                            <input class="form-control form-control-sm mt-1"
+                                                   type="text"
+                                                   maxlength="80"
+                                                   name="ticket_status_labels[{{ id }}]"
+                                                   value="{{ settings.ticket_status_labels[id]|default('') }}"
+                                                   placeholder="{{ label }}">
+                                        </label>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="card mb-3"
+                             aria-labelledby="glpivisuals-alias-title"
+                             id="glpivisuals-alias-editor"
+                             data-catalog="{{ alias_catalog|json_encode|e('html_attr') }}"
+                             data-lists="{{ kinds|json_encode|e('html_attr') }}">
+                        <div class="card-header py-2 d-flex flex-wrap align-items-center justify-content-between gap-2">
+                            <h2 class="card-title h5 mb-0" id="glpivisuals-alias-title">
+                                <i class="ti ti-edit me-1" aria-hidden="true"></i>
+                                Alias de cabeceras y campos
+                            </h2>
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="badge bg-primary-lt" data-rules-count>
+                                    {{ settings.rules|length }} {{ settings.rules|length == 1 ? 'regla' : 'reglas' }}
+                                </span>
+                                <button type="button" class="btn btn-sm btn-outline-primary" data-add hidden>
+                                    <i class="ti ti-plus me-1" aria-hidden="true"></i>
+                                    Añadir regla
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <p class="text-secondary small mb-3">
+                                Elige un listado y una etiqueta de su diccionario para renombrarla. Puedes limitar cada regla a una entidad o a un perfil concreto.
+                            </p>
+                            <input type="hidden" name="rules" value="{{ settings.rules|json_encode|e('html_attr') }}">
+                            <template>
+                                <fieldset class="border rounded p-3 mb-2 bg-body-tertiary">
+                                    <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                                        <legend class="float-none w-auto fs-5 fw-semibold mb-0 px-0">Regla</legend>
+                                        <button type="button" class="btn btn-sm btn-ghost-danger" data-remove>
+                                            <i class="ti ti-trash me-1" aria-hidden="true"></i>
+                                            Eliminar
+                                        </button>
+                                    </div>
+                                    <div class="row g-2">
+                                        <label class="col-12 col-md-3 form-label small mb-0">
+                                            Listado
+                                            <select class="form-select form-select-sm mt-1" data-rule="list" required></select>
+                                        </label>
+                                        <label class="col-12 col-md-3 form-label small mb-0">
+                                            Tipo de etiqueta
+                                            <select class="form-select form-select-sm mt-1" data-rule="target">
+                                                <option value="header">Cabecera de tabla</option>
+                                                <option value="field">Campo de formulario</option>
+                                            </select>
+                                        </label>
+                                        <label class="col-12 col-md-6 form-label small mb-0">
+                                            Etiqueta actual
+                                            <select class="form-select form-select-sm mt-1" data-rule="key" required></select>
+                                        </label>
+                                        <label class="col-12 form-label small mb-0" hidden>
+                                            Nombre HTML del campo
+                                            <input class="form-control form-control-sm mt-1" data-rule="custom" maxlength="80" pattern="[a-zA-Z0-9_\[\]\-]{1,80}" disabled required>
+                                        </label>
+                                        <label class="col-12 col-md-4 form-label small mb-0">
+                                            Nuevo texto
+                                            <input class="form-control form-control-sm mt-1" data-rule="label" maxlength="160" required>
+                                        </label>
+                                        <label class="col-12 col-md-4 form-label small mb-0">
+                                            Entidad
+                                            <select class="form-select form-select-sm mt-1" data-rule="entity"></select>
+                                        </label>
+                                        <label class="col-12 col-md-4 form-label small mb-0">
+                                            Perfil
+                                            <select class="form-select form-select-sm mt-1" data-rule="profile"></select>
+                                        </label>
+                                    </div>
+                                </fieldset>
+                            </template>
+                            <div data-rules></div>
+                            <p class="text-secondary small mb-0" data-rules-empty hidden>
+                                No hay reglas de alias definidas todavía. Pulsa «Añadir regla» para crear la primera.
+                            </p>
+                            <noscript><p class="text-secondary small mb-0">Activa JavaScript para editar las reglas de etiquetas.</p></noscript>
+                        </div>
+                    </section>
+
+                    {% if editable %}
+                        <div class="d-flex justify-content-end">
+                            <button class="btn btn-primary" type="submit">
+                                <i class="ti ti-device-floppy me-1" aria-hidden="true"></i>
+                                Guardar configuración
+                            </button>
+                        </div>
+                    {% endif %}
+                </fieldset>
+            </form>
+        </div>
     </div>
 </div>

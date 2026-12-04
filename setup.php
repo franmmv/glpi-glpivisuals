@@ -14,7 +14,7 @@ function plugin_version_glpivisuals(): array
 {
     return [
         'name' => 'GLPI Visuals',
-        'version' => '1.0.51',
+        'version' => '1.0.52',
         'author' => 'Fran M.',
         'license' => 'GPL-3.0-or-later',
         'requirements' => ['glpi' => ['min' => '12.0.2', 'max' => '13.0.0']],
